@@ -1,268 +1,262 @@
 ---
 name: reel-cover-generator
-description: Generate Instagram Reel cover images (9:16 portrait format) from a script. Use this skill whenever the user provides a reel/video script and wants a cover image, thumbnail, or visual for it. Also trigger when the user says "غلاف الريل", "cover للسكريبت", "thumbnail", "reel cover", or asks to generate an image for their content. The skill reads the script, extracts a title and visual theme, asks for reference image assets, then generates a polished, branded 9:16 cover image in Arabic/tech style.
+description: Create branded 9:16 Instagram Reel covers from scripts.
+version: 0.3.0
+author: Abdelrahman Ismail (ismail9k), Hermes Agent
+license: MIT
+platforms: [linux, macos, windows]
+metadata:
+  hermes:
+    tags: [instagram, reels, cover, thumbnail, image-generation, arabic, creator]
+    related_skills: []
 ---
 
 # Reel Cover Generator
 
-Generate professional, branded Instagram Reel cover images for tech content. The cover must be 9:16 portrait orientation, visually striking, and match the mood/topic of the provided script.
+Create high-retention, branded Instagram Reel covers from a supplied script. This skill converts the script into clear cover copy, selects an intentional visual system, and generates a 9:16 cover using Hermes `image_generate`—then visually verifies the result with `vision_analyze`.
 
-**Language rules — important:**
-- **All communication with the user is in English.** Every question, confirmation, and status update you write to the user must be English, regardless of the script's language.
-- **The generated title/subtitle follow the script's language.** If the script is Arabic, titles are Arabic (Egyptian dialect where natural). If English, titles are English. The *cover text* matches the script; the *conversation* stays in English.
+The objective is not merely an attractive image: it is instant topic recognition while the viewer scrolls. Use supplied faces, products, UI, logos, or screenshots when the cover needs to depict real assets. For an illustrated or conceptual cover, references are optional.
 
----
+## When to Use
 
-## Workflow (follow in order)
+- The user supplies a Reel/video script and asks for a cover, thumbnail, or visual.
+- The user asks for `غلاف الريل`, `cover للسكريبت`, `thumbnail`, or `reel cover`.
+- The user asks to change a Reel cover’s copy, palette, subject placement, theme, or overall mood.
 
-### Step 1 — Analyze the Script
+Don't use this skill for a carousel, a presentation cover, or a long-form article hero unless the user explicitly wants this vertical cover format adapted.
 
-Read the provided script carefully and produce:
+## Design Principles
 
-1. **Detected language** — Arabic, English, or mixed (name the dominant language).
-2. **Summary** — a concise 2–3 sentence summary of what the script is about, its angle, and its tone.
-3. **Theme/Mood** — choose ONE theme key from the reference table below that best matches the topic and mood.
+Apply these rules before selecting a theme:
 
-Present this analysis to the user in English as a compact block, e.g.:
+1. **One idea, one glance.** A cover must communicate one promise; choose a single dominant subject and visual metaphor.
+2. **Thumbnail first.** Prefer one short headline (ideally 3–6 words, maximum two lines) over detailed copy.
+3. **Focal hierarchy.** Headline first, human/product/metaphor second, supporting detail third.
+4. **Contrast earns attention.** Use one bright accent against a controlled background, not a rainbow of competing effects.
+5. **Intentional empty space.** Reserve a clean high-contrast area for copy; do not put busy details behind the title.
+6. **Believable integration.** A supplied face, UI, or product must belong to the scene through matching light, perspective, shadows, and colour grade.
+7. **No generic AI wallpaper.** Every theme needs a specific visual metaphor connected to the script hook.
 
-> **Script analysis**
-> • Language: Arabic (Egyptian dialect)
-> • Summary: A quick explainer about why Claude hits usage limits and how context windows affect cost. Tone: casual, slightly frustrated.
-> • Suggested theme: `ai-futuristic` — fits the LLM / usage-limit topic
+## Prerequisites
 
-Then move on to Step 2 (titles).
+- A script, topic, or clear hook.
+- A confirmed title. A subtitle is optional.
+- At least one user-supplied reference image only when the final cover must depict a real person, product, logo, UI, or screenshot.
+- Hermes `image_generate`, called with `aspect_ratio="portrait"` for the vertical 9:16 composition.
 
-#### Theme Reference
+## Theme System
 
-| Theme | When to use | Visual style |
-|-------|-------------|--------------|
-| `ai-futuristic` | AI tools, LLMs, future tech | Dark background, glowing neon blue/purple circuits, holographic text |
-| `cybersecurity` | Hacking, data leaks, privacy, threats | Dark red/black, broken shields, code overlays, warning aesthetics |
-| `breaking-news` | Announcements, releases, shocking facts | Bold typography, red accent, high contrast, urgency feel |
-| `vs-comparison` | Tool comparisons, A vs B content | Split screen feel, dual tones, versus typography |
-| `educational` | Explainers, how-it-works, tutorials | Clean, modern, bright with tech diagrams |
-| `opinion-hot-take` | Opinions, controversial takes, debates | Flame/spark aesthetics, bold text, energetic |
-| `weekly-recap` | Weekly AI/tech roundups | Magazine-style layout, multiple visual elements |
+Choose **one primary theme**. Add a secondary modifier only when it strengthens the central idea (for example, `agentic-systems` with a `breaking-news` urgency modifier). Do not blend unrelated themes into an unfocused collage.
 
-### Step 2 — Suggest 3 Titles
+| Theme | Best hook | Palette & lighting | Composition / visual metaphor | Avoid |
+|---|---|---|---|---|
+| `ai-futuristic` | New AI model, future tech, LLM capability | Ink black, cobalt, violet, electric cyan; luminous rim light | A single holographic interface, neural light trails, or an abstract intelligence core | Random robot heads, dense circuits everywhere |
+| `agentic-systems` | AI agents, automation, workflows, multi-step reasoning | Graphite, emerald/cyan signals, precise light paths | Visible nodes completing a journey, a task pipeline, orchestrated tool cards | Making the agent look like a humanoid employee |
+| `product-launch` | New app, feature, device, or release | Dark premium base with the product colour as the accent; studio highlights | Hero product/UI floating on a restrained stage; one "new" burst only if warranted | Fake app screens, too many badges, cluttered launch posters |
+| `breaking-news` | Surprise announcement, major change, urgent update | Black/charcoal, white, alarm red or electric orange; hard directional light | Editorial headline, breaking strip, one explosive subject or signal burst | Tabloid chaos, more than one urgency colour |
+| `tool-showdown` | A vs B, benchmark, replacement, best-tool question | Two disciplined contrasting colour systems | Symmetrical split, clear centre divider, two tools facing one another | Invented company logos or unreadable microscopic scores |
+| `cybersecurity` | Breach, hack, data leak, privacy warning | Near-black, crimson, amber warning light; sharp shadows | Cracked shield, exposed keyhole, redacted data, a single threat vector | Anonymous hooded-hacker stock imagery |
+| `explainer` | How it works, tutorial, beginner guide | Light or deep neutral background with one confident accent | One clear diagram, layered concept, or object cutaway; ordered visual steps | Overloading the cover with a full tutorial |
+| `myth-buster` | Misconception, unpopular fact, surprising correction | Clean contrast: neutral base, warning yellow or red strike-through | A false claim visually crossed out, then the decisive proof/answer | Aggressive clickbait that contradicts the actual video |
+| `opinion-hot-take` | Strong viewpoint, debate, contrarian argument | Charcoal, deep orange/red, controlled sparks; editorial side light | Large facial expression or symbolic object with tension and asymmetry | Flames across the entire frame, rage-bait aesthetics |
+| `weekly-briefing` | Weekly AI/tech/news roundup | Dark editorial blue/charcoal plus one bright brand accent | Magazine grid with one lead story and two or three small factual cues | Equal-weight collage of every story |
+| `developer-workflow` | Coding, productivity, shipping, debugging | Dark terminal graphite, emerald/blue syntax glow, desk lighting | Clean code/editor frame, workflow arrows, one practical tool or result | Walls of unreadable code or fabricated terminal output |
+| `data-insight` | Metrics, charts, research, trend, benchmark | Deep navy, teal/cyan, restrained data-orange | One oversized chart shape or number as the visual hero | Tiny charts, fabricated precise data, dashboard overload |
+| `creator-economy` | Content tools, social strategy, creator news | Warm black/cream with orange, coral, or magenta accent | Phone/camera/mic as hero with a single platform or audience signal | Generic influencer poses and excessive platform logos |
+| `human-story` | Personal lesson, career, behind-the-scenes, founder story | Natural editorial colours, authentic daylight or cinematic soft light | Human face and one meaningful contextual object; generous copy space | Overprocessed beauty retouching or synthetic facial features |
 
-Generate **3 distinct title options** based on the script and its detected language. Titles must be in the script's language (Arabic titles for Arabic scripts, English titles for English scripts). Keep each 3–8 words, punchy, and thumbnail-legible.
+### Theme Selection Rubric
 
-Present them to the user in English:
+Use the script’s **actual promise** rather than a keyword alone:
 
-> **Pick a title** (or type your own):
-> 1. "Claude بيقولك لا؟ عرفت ليه"
-> 2. "ليه Claude بيوقفك فجأة"
-> 3. "حدود Claude اللي محدش بيقولك عليها"
->
-> Reply with a number to pick one, or send your own title.
+- New capability or future-facing AI → `ai-futuristic`
+- Agent workflows, automation, tool-calling → `agentic-systems`
+- A named app/device/feature release → `product-launch`
+- Surprise or immediate consequence → `breaking-news`
+- Two options being judged → `tool-showdown`
+- Risk, vulnerability, privacy, breach → `cybersecurity`
+- Educational mechanism or steps → `explainer`
+- Incorrect assumption corrected → `myth-buster`
+- Argument or personal stance → `opinion-hot-take`
+- Recurring news digest → `weekly-briefing`
+- Practical engineering / building workflow → `developer-workflow`
+- Numbers or trend analysis → `data-insight`
+- Content creation / social business → `creator-economy`
+- Personal narrative or career lesson → `human-story`
 
-Wait for the user's choice. Accept either:
-- A number (1, 2, or 3) → use that suggestion
-- A custom title → use it verbatim
+If two themes qualify, choose the one that best reflects the viewer’s reason to click, then name the other as a light modifier in the prompt rather than creating a 50/50 design.
 
-### Step 3 — Suggest 3 Subtitles
+## Procedure
 
-Generate **3 subtitle options** aligned with the chosen title and script. Subtitles can be short category labels, tool names, or supporting phrases. They can be in English even when the title is Arabic (mixed is fine and common for tech covers).
+### 1. Extract the cover strategy
 
-Present them to the user in English:
+Read the script and provide a compact strategy block in the user’s preferred conversational language:
 
-> **Pick a subtitle** (or skip it):
-> 1. "Usage Limits Explained"
-> 2. "Context Window Deep Dive"
-> 3. "AI News"
->
-> Reply with a number, send your own, or say "skip" to leave the cover without a subtitle.
+> **Cover strategy**
+> - **Language:** [Arabic / English / mixed, dominant language]
+> - **Hook:** [one sentence: the reason a viewer stops]
+> - **Tone:** [e.g. practical, urgent, provocative, optimistic]
+> - **Theme:** `[primary-theme]` — [one sentence explaining the fit]
+> - **Visual metaphor:** [one specific image or scene]
 
-Wait for the user's choice. Accept:
-- A number (1, 2, or 3)
-- A custom subtitle
-- "skip" / "no subtitle" / "none" → proceed with no subtitle
+For Arabic social content, write natural Egyptian Arabic where it suits the creator’s voice; preserve English names and technical terms when they are clearer.
 
-### Step 4 — Build the Image Generation Prompt
+Completion criterion: the user can understand the cover concept and why it matches the script before choosing copy.
 
-Construct a detailed image generation prompt using this template, filling in the dynamic parts:
+### 2. Offer high-retention title choices
 
-```
-Portrait Instagram Reel cover, 9:16 aspect ratio, ultra high quality.
+Create three distinct title options in the script’s dominant language. Each must:
+
+- be 3–8 words and fit within two lines;
+- describe a real benefit, tension, surprise, or correction from the script;
+- use simple vocabulary and strong verbs;
+- avoid vague claims such as “you won’t believe this” unless the script substantiates them.
+
+Vary the angles: one direct benefit, one curiosity/tension option, and one strong claim or question. Ask the user to select a number or provide custom wording. Do not generate before the title is confirmed unless the user explicitly asks you to decide.
+
+Completion criterion: exact headline text is selected.
+
+### 3. Offer subtitle choices
+
+Offer three concise supporting subtitles—tool name, category, date/week marker, or clarifying phrase—or let the user say `skip`. A subtitle should add information rather than repeat the headline. English technical subtitles can accompany Arabic titles when natural.
+
+Completion criterion: subtitle is confirmed or intentionally omitted.
+
+### 4. Choose the layout archetype
+
+Select one layout that gives the selected theme a clear visual hierarchy:
+
+| Archetype | Use when | Layout |
+|---|---|---|
+| `human-hero` | The creator’s face/reaction is central | Headline in upper third; person fills lower half and looks toward copy |
+| `product-hero` | The app, device, or UI is the point | Large product/UI in lower or centre field; clean headline region |
+| `symbolic-hero` | The topic benefits from a visual metaphor | One oversized symbolic object; minimal supporting detail |
+| `editorial-split` | Comparisons or a clear before/after | Two intentional sides; headline bridges or anchors the top |
+| `diagram-story` | A mechanism needs fast explanation | One simple flow, chart, or cutaway with headline above |
+| `magazine-brief` | Weekly recap or several related headlines | One lead subject, max three secondary visual cues |
+
+Reserve roughly the top 28–35% for copy. For Arabic headline text, use right alignment and right-to-left reading order. For English, use left alignment unless the composition clearly calls for centred type.
+
+Completion criterion: a single layout archetype, main focal object, and copy zone are selected.
+
+### 5. Draft the prompt and get approval
+
+Construct a complete prompt from the confirmed copy, theme, metaphor, layout, and assets. Show the prompt in a fenced code block and ask whether the user wants to copy it or generate inside Hermes.
+
+Use this template:
+
+```text
+Portrait Instagram Reel cover, 9:16 vertical composition, premium editorial creator design.
+
+STORY:
+[ONE-SENTENCE HOOK FROM THE SCRIPT]
+
+EXACT COVER COPY:
+- Headline: "[TITLE]"
+- [Subtitle: "[SUBTITLE]"]
+- Render only this approved copy. No watermark, no invented words, no extra labels or logos.
 
 LAYOUT:
-- Top area: [TITLE in <language>, bold, large font, high contrast against background]
-- [SUBTITLE if any, smaller font, English or Arabic]
-- Lower half: if a person image is provided, the person's face/upper body anchors the composition — large, prominent, centered or slightly offset to one side to leave room for the title
-- If a non-person base image is provided, use it as the main scene/product/context reference and build the cover around it
+- Archetype: [LAYOUT ARCHETYPE].
+- Preserve the upper [right for Arabic / left or centred for English] 30% as a calm, high-contrast copy zone.
+- Headline is large, bold, sharp, and readable at thumbnail size; maximum two lines.
+- [Describe subject placement, gaze direction, object scale, and negative space.]
 
-VISUAL THEME: [Insert theme-specific description from Step 1 table above]
+THEME:
+- Primary: [THEME]. [PALETTE, LIGHTING, AND VISUAL METAPHOR FROM THE TABLE.]
+- [Optional light modifier: SECONDARY THEME, used only as a subtle accent.]
 
-REFERENCE IMAGE INTEGRATION:
-- If a person photo is provided, make the person appear naturally part of the scene
-- If a base image is provided, preserve its important details and use it to guide the cover composition
-- Include relevant extra assets such as screenshots, logos, product images, UI captures, charts, or visual references when provided
-- Natural lighting and color blend with the background
-- Do not make assets look pasted or floating
+ASSET INTEGRATION:
+- [If references exist: Preserve the distinctive identity and important details of the provided person/product/UI. Match scene lighting, perspective, reflections, and shadows; do not make it look pasted on.]
+- [If no references: Create a clean conceptual hero visual; do not include recognizable brands or people.]
 
-TYPOGRAPHY:
-- Title: modern, bold, slightly futuristic font feel — [ALIGNMENT]
-- Text must be sharp and legible against background
-- Use white or bright accent color for title text
-- Add subtle glow or shadow to make text pop
-
-OVERALL FEEL: Professional tech influencer cover. Cinematic. Eye-catching at thumbnail size. Similar energy to top-tier tech YouTube/Instagram creators.
-
-Do NOT add watermarks, logos, or text other than what's specified.
+ART DIRECTION:
+Cinematic but restrained, strong focal hierarchy, clean edges, deliberate negative space, controlled texture, real editorial depth. The result should be immediately understandable while scrolling Instagram. Avoid generic AI imagery, busy collage layouts, unreadable small text, watermarks, and unrequested branding.
 ```
 
-Replace `[TITLE]`, `[SUBTITLE]`, `[VISUAL THEME description]`, `<language>`, and `[ALIGNMENT]` with actual values for this script:
+Remove all unused bracketed lines—especially the subtitle—before presenting the final prompt. If the user chooses to copy it, acknowledge and stop.
 
-- `<language>` → the language detected in Step 1 (e.g. `Arabic` or `English`).
-- `[ALIGNMENT]` → `right-aligned` for Arabic titles, `left or center aligned` for English titles.
+Completion criterion: the user approves generation in Hermes or has a complete, copyable prompt.
 
-If the user skipped the subtitle in Step 3, remove the subtitle line entirely from the LAYOUT section — do not leave a placeholder.
+### 6. Gather and map reference assets
 
-### Step 5 — Present the Final Prompt for Review
+Ask only for the assets necessary to fulfil the composition. The user can attach an image or provide an absolute local path.
 
-**Do not generate the image yet.** Show the fully constructed prompt to the user inside a fenced code block so it's easy to copy, and ask how they want to proceed:
+| Asset | Ask for when | Prompt direction |
+|---|---|---|
+| Portrait/half-body photo | The user wants themselves or another person featured | Preserve facial identity; position as `human-hero` with room for copy |
+| Product/app/UI screenshot | Specific feature or app is the subject | Preserve recognisable UI/product details; use as `product-hero` |
+| Logo or brand mark | The user has rights and specifically wants branding | Use small and intentional; never make it a watermark |
+| Chart, chart screenshot, report | The precise data visual is meaningful | Retain its key shape, not every tiny label |
+| Style reference | The user wants a particular art direction | Copy mood/composition, not text or brand marks |
 
-> **Here's the final prompt:**
->
-> ```
-> <full constructed prompt>
-> ```
->
-> You can either:
-> 1. **Copy this prompt** and use it with another image generation agent/tool
-> 2. **Continue with me** — I'll generate the cover for you
->
-> Which would you like?
+A reference is not required for a conceptual cover. Do not silently reuse an earlier asset when the topic or intended subject has changed.
 
-Wait for the user's response.
-- If they choose option 1 (copy / use elsewhere) → acknowledge and stop. Do not call any generation tool.
-- If they choose option 2 (continue here) → proceed to Step 6.
+Completion criterion: all necessary assets are available, or the user confirms a no-reference conceptual composition.
 
-### Step 6 — Request Required Assets
+### 7. Generate with Hermes
 
-Only enter this step if the user chose to continue here in Step 5.
+Call Hermes `image_generate` using:
 
-Ask for at least one reference image. The user can provide either a person image or another base image. Extra assets are optional but recommended.
+- `prompt`: the approved prompt updated with the final asset directions;
+- `aspect_ratio`: `"portrait"`;
+- `image_url`: a primary image only when the user wants an existing composition directly transformed;
+- `reference_image_urls`: one or more supplied portraits, UI, product, logo, chart, or style references.
 
-**If working in Codex:** the user can paste, copy, upload, or attach the image directly in the chat. They can also provide absolute file paths if that is easier.
+For a new conceptual cover, omit `image_url`; use `reference_image_urls` only when they provide meaningful guidance. Use absolute local paths or public URLs.
 
-**If working in Claude with Gemini MCP:** ask for absolute file paths to the reference assets — every run, no caching, no auto-pickup, no inline uploads. `gemini:generate_image` needs real `filePath` values on disk.
+Completion criterion: `image_generate` returns an image path or URL.
 
-Prompt the user in English, adapting the first line to the current environment:
+### 8. Inspect, deliver, and refine
 
-Codex:
+Use `vision_analyze` before delivery. Inspect at least:
 
-> Great! Before I generate, send at least one reference image. You can paste or attach it directly here, or send an absolute file path if you prefer:
->
-> - **Person image:** a clear portrait or half-body photo if you want a person in the cover
-> - **Base image:** a screenshot, product image, app UI, or scene you want the cover to build around
->
-> You can also add extra assets, like logos, screenshots, device mockups, charts, or UI captures. The more relevant assets you provide, the better I can include them in the cover and produce a stronger result.
+- vertical 9:16 framing;
+- headline/subtitle spelling, placement, and legibility;
+- alignment appropriate to the headline language;
+- theme palette, metaphor, and layout hierarchy;
+- natural integration of all supplied assets;
+- absence of unintended text, watermarks, and unrequested logos.
 
-Claude/Gemini:
+Image generators can render text imperfectly, particularly Arabic. If text is incorrect, truncated, or garbled, regenerate with stronger exact-copy instructions and a simpler copy zone. If exact spelling remains critical after reasonable retries, offer a text-free artwork variant that preserves the copy zone for final typography in a design editor.
 
-> Great! Before I generate, send the **absolute file path** to at least one reference image:
->
-> - **Person image:** a clear portrait or half-body photo if you want a person in the cover
-> - **Base image:** a screenshot, product image, app UI, or scene you want the cover to build around
->
-> You can also send extra asset paths, like logos, screenshots, device mockups, charts, or UI captures. The more relevant assets you provide, the better I can include them in the cover and produce a stronger result.
->
-> 💡 **Tip — copy a file's path quickly:**
-> - **macOS:** select the file in Finder, then press **Cmd + Option + C**
-> - **Windows:** select the file in Explorer, then press **Ctrl + Shift + C**
->
-> Paste the path or paths here and I'll take it from there.
+Deliver the generated image and state the selected title, subtitle (if any), theme, and layout. Invite a concrete refinement: palette, background, copy position, typography scale, subject pose/scale, metaphor, or asset placement.
 
-Wait for the user to provide at least one reference image before proceeding to Step 7.
+Completion criterion: the cover passes the checklist or the user requests a named revision.
 
-- In Codex, accept pasted/copied/uploaded/attached images directly, or accept absolute file paths.
-- In Claude/Gemini, do **not** accept inline image uploads for generation. If they attach an image inline, ask them to save it locally and send the absolute path. If they point to a folder instead of a file, ask them to pick specific images. Do not proceed until at least one path is in hand.
+## Quick Reference
 
-### Step 7 — Generate the Cover
+```text
+image_generate(
+  prompt=<approved Reel-cover prompt>,
+  aspect_ratio="portrait",
+  image_url=<optional primary source image>,
+  reference_image_urls=[<optional additional references>]
+)
 
-#### Codex
-
-Use Codex's image generation/editing capability with the final prompt and the user-provided reference image assets. If the user pasted or attached images directly, use those images as references; do not ask for file paths again.
-
-#### Claude/Gemini
-
-Use `gemini:generate_image`, NOT `gemini:edit_image`. This is critical:
-
-- `generate_image` supports `aspectRatio: "9:16"` — required for Reels.
-- `edit_image` has **no** `aspectRatio` parameter; its output ratio follows the input reference image, which breaks the 9:16 requirement when the user uploads a square or landscape asset.
-
-The person photo, base image, and any extra assets go in as **reference images** to guide the generation, while the prompt + aspect ratio fully control composition.
-
-#### Call
-
-```
-gemini:generate_image
-  prompt:       <constructed prompt from Step 4>
-  aspectRatio:  "9:16"
-  images:       [{ "filePath": "<real absolute path to reference image>" }, { "filePath": "<optional extra asset path>" }]
-  outputPath:   "<real absolute path>/reel-cover-<topic-slug>.png"   # optional
+vision_analyze(
+  image_url=<generated image path or URL>,
+  question="Verify 9:16 framing, exact cover copy, thumbnail legibility, theme fidelity, asset integration, and unintended text or watermarks."
+)
 ```
 
-Notes on the `images` parameter:
-- The schema accepts `filePath` directly — the server reads the file itself, bypassing the MCP transport limit. You do **not** need to base64-encode or call `load_image_from_path` first.
-- `mimeType` is auto-detected from `filePath`, so you can omit it.
-- If an asset path is very large or transient, base64 `data` + `mimeType` also works but is subject to MCP transport size limits.
+## Pitfalls
 
-If `outputPath` is omitted the server saves to its configured `GEMINI_IMAGE_OUTPUT_DIR` (or its built-in default) with an auto-generated name — providing an explicit path keeps the file findable.
+- Never output square or landscape artwork; use `aspect_ratio="portrait"`.
+- Do not force every cover into a neon-AI look. Follow the chosen theme and visual metaphor.
+- Avoid crowded collages: one hero plus up to three supporting cues is usually enough.
+- Do not promise exact text without inspecting the rendered image. Arabic copy needs especially careful visual QA.
+- Do not invent product UI, benchmark scores, data values, brands, or logos presented as factual.
+- Do not use a recognisable person, product, or logo unless the user provides it or clearly has the right to use it.
+- Avoid adding watermarks, brand marks, or copy beyond the user-approved title and subtitle.
 
-#### Iteration / refinement turns
+## Verification Checklist
 
-When the user asks for tweaks ("make the title red", "different background"), regenerate with an updated prompt and the **same reference image assets** unless the user provides replacements.
-
-- In Codex, use the same pasted/attached images or file-path references from the previous generation.
-- In Claude/Gemini, call `gemini:generate_image` again. Do not switch to `edit_image` for refinements — the 9:16 ratio must be preserved.
-
-### Step 8 — Present & Offer Iteration
-
-After generating:
-1. Show the generated image
-2. Display the final title, subtitle, and theme used
-3. Offer refinements **in English**:
-
-> How's the cover? If you want to tweak anything — colors, title, visual effect, person placement, or asset placement — just say the word and I'll regenerate.
-
----
-
-## Quality Checklist
-
-Before presenting the final image:
-- [ ] Title is short, punchy, and matches script topic
-- [ ] Theme matches the script's mood
-- [ ] Person image, base image, and extra assets are naturally integrated where provided
-- [ ] 9:16 portrait ratio
-- [ ] Text is legible at small sizes
-
----
-
-## Example Titles by Theme
-
-### Arabic
-
-| Script topic | Theme | Generated title | Subtitle |
-|---|---|---|---|
-| Claude usage limits | `ai-futuristic` | "Claude بيقولك لا؟ عرفت ليه" | "Usage Limits Explained" |
-| NVIDIA GTC announcement | `breaking-news` | "NVIDIA غيرت قواعد اللعبة" | "GTC 2025" |
-| OpenAI vs Gemini | `vs-comparison` | "مين أحسن؟ الحقيقة اللي محدش بيقولها" | "OpenAI vs Gemini" |
-| Cybersecurity breach | `cybersecurity` | "اتهكر بدون ما تعرف 🚨" | "تحذير أمني" |
-| Weekly AI recap | `weekly-recap` | "أهم أخبار الـAI الأسبوع ده" | "AI Weekly" |
-| How transformers work | `educational` | "الـAI بيفكر إزاي؟ الحقيقة جوا" | "Deep Dive" |
-| Controversial AI take | `opinion-hot-take` | "رأيي في الـAI هيزعلك" | "رأي صريح" |
-
-### English
-
-| Script topic | Theme | Generated title | Subtitle |
-|---|---|---|---|
-| Claude usage limits | `ai-futuristic` | "Why Claude Said No To Me" | "Usage Limits Explained" |
-| NVIDIA GTC announcement | `breaking-news` | "NVIDIA Just Changed Everything" | "GTC 2025" |
-| OpenAI vs Gemini | `vs-comparison` | "The Truth Nobody Tells You" | "OpenAI vs Gemini" |
-| Cybersecurity breach | `cybersecurity` | "You Got Hacked and Don't Know It 🚨" | "Security Warning" |
-| Weekly AI recap | `weekly-recap` | "This Week in AI — Big Moves" | "AI Weekly" |
-| How transformers work | `educational` | "How AI Actually Thinks" | "Deep Dive" |
-| Controversial AI take | `opinion-hot-take` | "My AI Take Will Upset You" | "Hot Take" |
+- [ ] Headline is confirmed, short, and readable at thumbnail size.
+- [ ] Subtitle is confirmed or intentionally absent.
+- [ ] One primary theme, one visual metaphor, and one layout archetype drive the design.
+- [ ] Cover is vertical 9:16 with a protected copy zone.
+- [ ] Theme palette and energy match the script’s actual hook.
+- [ ] Any supplied person/product/UI is naturally integrated and recognisable.
+- [ ] Cover copy was visually checked for exactness and legibility.
+- [ ] No accidental text, watermarks, fabricated data, or unrequested branding appears.
